@@ -15,24 +15,24 @@ namespace WebApp.DatabaseLibrary.Services
         public Task<bool> CanUserManageArtistAsync(int userId, int artistId) =>
             _context.UserManagedArtists.AnyAsync(uma => uma.UserId == userId && uma.ArtistId == artistId);
 
-        public async Task<ManageContextDTO> GetManageContextAsync(int userId, bool isModeratorOrAdmin, bool isAdmin = false)
+        public async Task<ManageContextDTO> GetManageContextAsync(int userId, bool isAdmin)
         {
-            var managedIds = isModeratorOrAdmin ? new List<int>() : await GetManagedArtistIdsAsync(userId);
+            var managedIds = isAdmin ? new List<int>() : await GetManagedArtistIdsAsync(userId);
 
             var artists = await _context.Artists
-                .Where(a => isModeratorOrAdmin || managedIds.Contains(a.Id))
+                .Where(a => isAdmin || managedIds.Contains(a.Id))
                 .OrderBy(a => a.Name)
                 .Select(a => new ArtistDTO { Id = a.Id, Name = a.Name, Bio = a.Bio, AvatarUrl = a.AvatarUrl })
                 .ToListAsync();
 
             var albums = await _context.Albums
-                .Where(al => isModeratorOrAdmin || al.Artists.Any(ar => managedIds.Contains(ar.Id)))
+                .Where(al => isAdmin || al.Artists.Any(ar => managedIds.Contains(ar.Id)))
                 .OrderByDescending(a => a.ReleaseDate)
                 .Select(a => new AlbumDTO { Id = a.Id, Title = a.Title, ReleaseDate = a.ReleaseDate, CoverImageUrl = a.CoverImageUrl })
                 .ToListAsync();
 
             var tracks = await _context.Tracks
-                .Where(t => isModeratorOrAdmin || t.Artists.Any(ar => managedIds.Contains(ar.Id)) || t.Album.Artists.Any(ar => managedIds.Contains(ar.Id)))
+                .Where(t => isAdmin || t.Artists.Any(ar => managedIds.Contains(ar.Id)) || t.Album.Artists.Any(ar => managedIds.Contains(ar.Id)))
                 .OrderByDescending(t => t.Id)
                 .Select(t => new TrackListItemDTO
                 {
@@ -52,7 +52,7 @@ namespace WebApp.DatabaseLibrary.Services
                 .Select(g => new GenreDTO { Id = g.Id, Name = g.Name })
                 .ToListAsync();
 
-            var artistUsers = isModeratorOrAdmin
+            var artistUsers = isAdmin
                 ? await _context.Users.Where(u => u.Role.Name == "Артист").OrderBy(u => u.Username)
                     .Select(u => new CriticDTO { Id = u.Id, Username = u.Username, RoleName = u.Role.Name }).ToListAsync()
                 : new List<CriticDTO>();
@@ -146,12 +146,12 @@ namespace WebApp.DatabaseLibrary.Services
             return true;
         }
 
-        public async Task<(AlbumDTO? album, string? error)> CreateAlbumAsync(int userId, bool isModeratorOrAdmin, CreateAlbumDTO dto)
+        public async Task<(AlbumDTO? album, string? error)> CreateAlbumAsync(int userId, bool isAdmin, CreateAlbumDTO dto)
         {
             if (dto.ArtistIds.Count == 0)
                 return (null, "Выберите хотя бы одного артиста.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!dto.ArtistIds.All(id => managedIds.Contains(id)))
@@ -184,12 +184,12 @@ namespace WebApp.DatabaseLibrary.Services
             }, null);
         }
 
-        public async Task<(bool ok, string? error)> UpdateAlbumCoverAsync(int albumId, int userId, bool isModeratorOrAdmin, string coverUrl)
+        public async Task<(bool ok, string? error)> UpdateAlbumCoverAsync(int albumId, int userId, bool isAdmin, string coverUrl)
         {
             var album = await _context.Albums.Include(a => a.Artists).FirstOrDefaultAsync(a => a.Id == albumId);
             if (album is null) return (false, "Альбом не найден.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!album.Artists.Any(a => managedIds.Contains(a.Id)))
@@ -201,12 +201,12 @@ namespace WebApp.DatabaseLibrary.Services
             return (true, null);
         }
 
-        public async Task<(bool ok, string? error)> DeleteAlbumAsync(int albumId, int userId, bool isModeratorOrAdmin)
+        public async Task<(bool ok, string? error)> DeleteAlbumAsync(int albumId, int userId, bool isAdmin)
         {
             var album = await _context.Albums.Include(a => a.Artists).FirstOrDefaultAsync(a => a.Id == albumId);
             if (album is null) return (false, "Альбом не найден.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!album.Artists.Any(a => managedIds.Contains(a.Id)))
@@ -218,12 +218,12 @@ namespace WebApp.DatabaseLibrary.Services
             return (true, null);
         }
 
-        public async Task<(TrackListItemDTO? track, string? error)> CreateTrackAsync(int userId, bool isModeratorOrAdmin, CreateTrackDTO dto)
+        public async Task<(TrackListItemDTO? track, string? error)> CreateTrackAsync(int userId, bool isAdmin, CreateTrackDTO dto)
         {
             var album = await _context.Albums.Include(a => a.Artists).FirstOrDefaultAsync(a => a.Id == dto.AlbumId);
             if (album is null) return (null, "Альбом не найден.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!album.Artists.Any(a => managedIds.Contains(a.Id)) || (dto.ArtistIds.Count > 0 && !dto.ArtistIds.All(id => managedIds.Contains(id))))
@@ -264,12 +264,12 @@ namespace WebApp.DatabaseLibrary.Services
             }, null);
         }
 
-        public async Task<(bool ok, string? error)> UpdateTrackAsync(int trackId, int userId, bool isModeratorOrAdmin, UpdateTrackDTO dto)
+        public async Task<(bool ok, string? error)> UpdateTrackAsync(int trackId, int userId, bool isAdmin, UpdateTrackDTO dto)
         {
             var track = await _context.Tracks.Include(t => t.Artists).Include(t => t.Album).ThenInclude(a => a.Artists).FirstOrDefaultAsync(t => t.Id == trackId);
             if (track is null) return (false, "Трек не найден.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!track.Artists.Any(a => managedIds.Contains(a.Id)) && !track.Album.Artists.Any(a => managedIds.Contains(a.Id)))
@@ -283,12 +283,12 @@ namespace WebApp.DatabaseLibrary.Services
             return (true, null);
         }
 
-        public async Task<(bool ok, string? error)> DeleteTrackAsync(int trackId, int userId, bool isModeratorOrAdmin)
+        public async Task<(bool ok, string? error)> DeleteTrackAsync(int trackId, int userId, bool isAdmin)
         {
             var track = await _context.Tracks.Include(t => t.Artists).Include(t => t.Album).ThenInclude(a => a.Artists).FirstOrDefaultAsync(t => t.Id == trackId);
             if (track is null) return (false, "Трек не найден.");
 
-            if (!isModeratorOrAdmin)
+            if (!isAdmin)
             {
                 var managedIds = await GetManagedArtistIdsAsync(userId);
                 if (!track.Artists.Any(a => managedIds.Contains(a.Id)) && !track.Album.Artists.Any(a => managedIds.Contains(a.Id)))
@@ -300,12 +300,12 @@ namespace WebApp.DatabaseLibrary.Services
             return (true, null);
         }
 
-        public async Task<List<TrackStatsCsvRowDTO>> GetTrackStatsForExportAsync(int userId, bool isModeratorOrAdmin)
+        public async Task<List<TrackStatsCsvRowDTO>> GetTrackStatsForExportAsync(int userId, bool isAdmin)
         {
-            var managedIds = isModeratorOrAdmin ? new List<int>() : await GetManagedArtistIdsAsync(userId);
+            var managedIds = isAdmin ? new List<int>() : await GetManagedArtistIdsAsync(userId);
 
             return await _context.Tracks
-                .Where(t => isModeratorOrAdmin || t.Artists.Any(a => managedIds.Contains(a.Id)) || t.Album.Artists.Any(a => managedIds.Contains(a.Id)))
+                .Where(t => isAdmin || t.Artists.Any(a => managedIds.Contains(a.Id)) || t.Album.Artists.Any(a => managedIds.Contains(a.Id)))
                 .OrderByDescending(t => t.ViewsCount)
                 .Select(t => new TrackStatsCsvRowDTO
                 {

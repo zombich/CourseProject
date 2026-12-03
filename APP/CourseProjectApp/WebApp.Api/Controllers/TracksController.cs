@@ -18,13 +18,13 @@ namespace WebApp.Api.Controllers
             return int.TryParse(claim, out int userId) ? userId : null;
         }
 
-        private bool IsModeratorOrAdmin()
-            => User.IsInRole("Модератор") || User.IsInRole("Администратор");
+        private bool IsAdmin()
+            => User.IsInRole("Администратор");
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<TrackDTO>> GetTrackByIdAsync(int id, [FromQuery] bool incrementView = true)
         {
-            var track = await _trackService.GetTrackByIdAsync(id, GetCurrentUserId(), IsModeratorOrAdmin(), incrementView);
+            var track = await _trackService.GetTrackByIdAsync(id, GetCurrentUserId(), IsAdmin(), incrementView);
 
             if (track is null)
                 return NotFound();
@@ -51,7 +51,7 @@ namespace WebApp.Api.Controllers
         [HttpGet("album/{id:int}")]
         public async Task<ActionResult<AlbumDTO>> GetAlbumByIdAsync(int id)
         {
-            var album = await _trackService.GetAlbumByIdAsync(id, GetCurrentUserId(), IsModeratorOrAdmin());
+            var album = await _trackService.GetAlbumByIdAsync(id, GetCurrentUserId(), IsAdmin());
 
             if (album is null)
                 return NotFound();
@@ -98,7 +98,7 @@ namespace WebApp.Api.Controllers
             return Ok(annotation);
         }
 
-        [Authorize(Roles = "Критик,Модератор,Администратор,Артист")]
+        [Authorize(Roles = "Критик,Администратор,Артист")]
         [HttpPost("annotations/{annotationId:int}/verify")]
         public async Task<ActionResult> VerifyAnnotationAsync(int annotationId)
         {
@@ -115,7 +115,7 @@ namespace WebApp.Api.Controllers
             return Ok();
         }
 
-        [Authorize(Roles = "Критик,Модератор,Администратор,Артист")]
+        [Authorize(Roles = "Критик,Администратор,Артист")]
         [HttpPost("{id:int}/verify-lyrics")]
         public async Task<ActionResult> VerifyTrackLyricsAsync(int id)
         {
@@ -164,7 +164,7 @@ namespace WebApp.Api.Controllers
             return Ok(comment);
         }
 
-        [Authorize(Roles = "Модератор,Администратор")]
+        [Authorize(Roles = "Администратор")]
         [HttpDelete("annotations/{annotationId:int}")]
         public async Task<ActionResult> DeleteAnnotationAsync(int annotationId)
         {
@@ -175,7 +175,7 @@ namespace WebApp.Api.Controllers
             return Ok();
         }
 
-        [Authorize(Roles = "Модератор,Администратор")]
+        [Authorize(Roles = "Администратор")]
         [HttpDelete("comments/{commentId:int}")]
         public async Task<ActionResult> DeleteCommentAsync(int commentId)
         {

@@ -8,7 +8,7 @@ using WebApp.DatabaseLibrary.DTOs;
 
 namespace WebApp.Pages
 {
-    [Authorize(Roles = "Модератор,Администратор,Артист")]
+    [Authorize(Roles = "Администратор,Артист")]
     public class ManageModel : PageModel
     {
         private readonly IHttpClientFactory _httpClientFactory;

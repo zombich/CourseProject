@@ -30,7 +30,7 @@
                         <img src="~/icons/search.svg" width="24" height="24" alt="" />
                         <span>Поиск</span>
                     </a>
-                    @if (User.IsInRole("Модератор") || User.IsInRole("Администратор") || User.IsInRole("Артист"))
+                    @if (User.IsInRole("Администратор") || User.IsInRole("Артист"))
                     {
                         <a asp-page="/Manage" class="nav-link">
                             <img src="~/icons/album.svg" width="24" height="24" alt="" />

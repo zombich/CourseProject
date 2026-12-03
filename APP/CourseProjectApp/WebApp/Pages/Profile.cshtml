@@ -4,7 +4,7 @@
     var profile = Model.Profile!;
     ViewData["Title"] = profile.Username;
     bool hasAvatar = WebApp.Converters.SiteConverter.HasImage(profile.AvatarUrl!);
-    bool isModerator = User.IsInRole("Модератор") || User.IsInRole("Администратор");
+    bool isAdmin = User.IsInRole("Администратор");
 }
 
 <main class="page-main">
@@ -181,7 +181,7 @@
 
                             <div class="annotation-footer">
                                 <div class="vote-group">
-                                    @if (isModerator)
+                                    @if (isAdmin)
                                     {
                                         <form method="post" asp-page-handler="DeleteAnnotation" style="display:inline; margin-right:8px;" onsubmit="return confirm('Удалить эту аннотацию?');">
                                             <input type="hidden" name="profileId" value="@profile.Id" />
@@ -233,7 +233,7 @@
                                                     <a asp-page="/Profile" asp-route-id="@comment.AuthorId" class="text-link"><strong>@comment.AuthorUsername</strong></a>
                                                     <div style="display:flex; align-items:center; gap:8px;">
                                                         <span class="annotation-time">@(comment.CreatedAt?.ToLocalTime().ToString("dd.MM.yyyy") ?? "")</span>
-                                                        @if (isModerator)
+                                                        @if (isAdmin)
                                                         {
                                                             <form method="post" asp-page-handler="DeleteComment" style="display:inline;">
                                                                 <input type="hidden" name="profileId" value="@profile.Id" />

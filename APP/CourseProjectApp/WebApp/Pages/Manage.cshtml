@@ -2,7 +2,6 @@
 @model WebApp.Pages.ManageModel
 @{
     ViewData["Title"] = "Студия";
-    bool isModeratorOrAdmin = User.IsInRole("Модератор") || User.IsInRole("Администратор");
     bool isAdmin = User.IsInRole("Администратор");
 }
 
@@ -31,7 +30,7 @@
 
             <div class="profile-columns">
                 <div class="profile-sidebar">
-                    @if (isModeratorOrAdmin)
+                    @if (isAdmin)
                     {
                         <section class="surface-card info-card">
                             <h2 class="info-card-title">Добавить карточку артиста</h2>

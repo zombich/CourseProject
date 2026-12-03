@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using WebApp.DatabaseLibrary.Contexts;
 using WebApp.DatabaseLibrary.DTOs;
 using WebApp.DatabaseLibrary.Models;
@@ -10,23 +9,6 @@ namespace WebApp.DatabaseLibrary.Services
     {
         private readonly AppDbContext _context = new();
 
-        private static readonly Expression<Func<Track, TrackListItemDTO>> ToTrackListItem = t => new TrackListItemDTO
-        {
-            Id = t.Id,
-            Title = t.Title,
-            AlbumId = t.AlbumId,
-            AlbumTitle = t.Album.Title,
-            AlbumImage = t.Album.CoverImageUrl,
-            ViewsCount = t.ViewsCount,
-            PublicationYear = t.Album.ReleaseDate.Year,
-            Artists = t.Artists.Select(a => new ArtistDTO
-            {
-                Id = a.Id,
-                Name = a.Name,
-                AvatarUrl = a.AvatarUrl
-            }).ToList()
-        };
-
         public Task<bool> CanUserManageTrackAsync(int userId, int trackId) =>
             _context.Tracks.AnyAsync(t => t.Id == trackId &&
                 (t.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == userId)) ||
@@ -36,92 +18,29 @@ namespace WebApp.DatabaseLibrary.Services
             _context.Albums.AnyAsync(al => al.Id == albumId &&
                 al.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == userId)));
 
-        public async Task<TrackDTO?> GetTrackByIdAsync(int id, int? currentUserId = null, bool isModeratorOrAdmin = false, bool incrementView = true)
-        {
-            if (incrementView)
-            {
-                await _context.Tracks
-                    .Where(t => t.Id == id)
-                    .ExecuteUpdateAsync(s => s.SetProperty(t => t.ViewsCount, t => t.ViewsCount + 1));
-            }
-
-            return await _context.Tracks
-                .Where(t => t.Id == id)
-                .Select(t => new TrackDTO
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Lyrics = t.Lyrics,
-                    TrackNumber = t.TrackNumber,
-                    DurationSeconds = t.DurationSeconds,
-                    ViewsCount = t.ViewsCount,
-                    About = t.About,
-                    IsLyricsVerified = t.IsLyricsVerified,
-                    LyricsVerificationLabel = !t.IsLyricsVerified
-                        ? null
-                        : _context.Users
-                            .Where(u => u.Id == t.LyricsVerifierId)
-                            .Select(u => u.Role.Name == "Артист"
-                                ? "Проверено автором"
-                                : (u.Role.Name == "Модератор" || u.Role.Name == "Администратор")
-                                    ? "Проверено модератором"
-                                    : "Проверено критиком")
-                            .FirstOrDefault() ?? "Проверено",
-                    CanManageTrack = isModeratorOrAdmin || (currentUserId.HasValue &&
-                        (t.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == currentUserId.Value)) ||
-                         t.Album.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == currentUserId.Value)))),
-                    AlbumId = t.AlbumId,
-                    AlbumTitle = t.Album.Title,
-                    AlbumImage = t.Album.CoverImageUrl,
-                    PublicationYear = t.Album.ReleaseDate.Year,
-                    Artists = t.Artists.Select(a => new ArtistDTO { Id = a.Id, Name = a.Name, Bio = a.Bio, AvatarUrl = a.AvatarUrl }).ToList(),
-                    Genres = t.Genres.Select(g => g.Name).ToList(),
-                    Annotations = t.Annotations
-                        .OrderBy(a => a.LineStart)
-                        .ThenBy(a => a.CharStart)
-                        .ThenBy(a => a.CreatedAt)
-                        .Select(a => new AnnotationDTO
-                        {
-                            Id = a.Id,
-                            TrackId = a.TrackId,
-                            AuthorId = a.AuthorId,
-                            AuthorUsername = a.Author.Username,
-                            AuthorRole = a.Author.Role.Name,
-                            Content = a.Content,
-                            LineStart = a.LineStart,
-                            LineEnd = a.LineEnd,
-                            CharStart = a.CharStart,
-                            CharEnd = a.CharEnd,
-                            VerificationTypeName = a.VerificationType != null ? a.VerificationType.Name : null,
-                            CreatedAt = a.CreatedAt,
-                            LikesCount = a.AnnotationLikes.Count,
-                            IsLikedByCurrentUser = currentUserId.HasValue && a.AnnotationLikes.Any(l => l.UserId == currentUserId.Value),
-                            CommentsCount = a.AnnotationComments.Count,
-                            Comments = a.AnnotationComments
-                                .OrderBy(c => c.CreatedAt)
-                                .Select(c => new AnnotationCommentDTO
-                                {
-                                    Id = c.Id,
-                                    AuthorId = c.AuthorId,
-                                    AuthorUsername = c.Author.Username,
-                                    AuthorRole = c.Author.Role.Name,
-                                    Content = c.Content,
-                                    CreatedAt = c.CreatedAt,
-                                    LikesCount = c.CommentLikes.Count
-                                }).ToList()
-                        }).ToList()
-                })
-                .FirstOrDefaultAsync();
-        }
-
         public Task<List<TrackListItemDTO>> GetTopTracksAsync(int limit = 10) =>
             _context.Tracks
                 .OrderByDescending(t => t.ViewsCount)
                 .Take(limit)
-                .Select(ToTrackListItem)
+                .Select(t => new TrackListItemDTO
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    AlbumId = t.AlbumId,
+                    AlbumTitle = t.Album.Title,
+                    AlbumImage = t.Album.CoverImageUrl,
+                    ViewsCount = t.ViewsCount,
+                    PublicationYear = t.Album.ReleaseDate.Year,
+                    Artists = t.Artists.Select(a => new ArtistDTO
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        AvatarUrl = a.AvatarUrl
+                    }).ToList()
+                })
                 .ToListAsync();
 
-        public Task<AlbumDTO?> GetAlbumByIdAsync(int id, int? currentUserId = null, bool isModeratorOrAdmin = false) =>
+        public Task<AlbumDTO?> GetAlbumByIdAsync(int id, int? currentUserId = null, bool isAdmin = false) =>
             _context.Albums
                 .Where(a => a.Id == id)
                 .Select(a => new AlbumDTO
@@ -130,7 +49,7 @@ namespace WebApp.DatabaseLibrary.Services
                     Title = a.Title,
                     ReleaseDate = a.ReleaseDate,
                     CoverImageUrl = a.CoverImageUrl,
-                    CanManageAlbum = isModeratorOrAdmin || (currentUserId.HasValue &&
+                    CanManageAlbum = isAdmin || (currentUserId.HasValue &&
                         a.Artists.Any(ar => ar.UserManagedArtists.Any(uma => uma.UserId == currentUserId.Value))),
                     Artists = a.Artists.Select(ar => new ArtistDTO { Id = ar.Id, Name = ar.Name, Bio = ar.Bio, AvatarUrl = ar.AvatarUrl }).ToList(),
                     Tracks = a.Tracks
@@ -165,7 +84,22 @@ namespace WebApp.DatabaseLibrary.Services
                     Tracks = a.Tracks
                         .AsQueryable()
                         .OrderByDescending(t => t.ViewsCount)
-                        .Select(ToTrackListItem)
+                        .Select(t => new TrackListItemDTO
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    AlbumId = t.AlbumId,
+                    AlbumTitle = t.Album.Title,
+                    AlbumImage = t.Album.CoverImageUrl,
+                    ViewsCount = t.ViewsCount,
+                    PublicationYear = t.Album.ReleaseDate.Year,
+                    Artists = t.Artists.Select(a => new ArtistDTO
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        AvatarUrl = a.AvatarUrl
+                    }).ToList()
+                })
                         .ToList()
                 })
                 .FirstOrDefaultAsync();
@@ -201,7 +135,25 @@ namespace WebApp.DatabaseLibrary.Services
                 _ => tracksQuery.OrderByDescending(t => t.ViewsCount)
             };
 
-            var tracks = await tracksQuery.Take(30).Select(ToTrackListItem).ToListAsync();
+            var tracks = await tracksQuery
+                .Take(30)
+                .Select(t => new TrackListItemDTO
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    AlbumId = t.AlbumId,
+                    AlbumTitle = t.Album.Title,
+                    AlbumImage = t.Album.CoverImageUrl,
+                    ViewsCount = t.ViewsCount,
+                    PublicationYear = t.Album.ReleaseDate.Year,
+                    Artists = t.Artists.Select(a => new ArtistDTO
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        AvatarUrl = a.AvatarUrl
+                    }).ToList()
+                })
+                .ToListAsync();
             if (!hasQuery)
                 return new SearchResultDTO { Tracks = tracks, Genres = genres };
 
@@ -291,7 +243,7 @@ namespace WebApp.DatabaseLibrary.Services
             annotation.VerificationTypeId = roleName switch
             {
                 "Артист" => 1,
-                "Модератор" or "Администратор" => 2,
+                "Администратор" => 2,
                 _ => 3
             };
             annotation.VerifierId = verifierId;
@@ -387,5 +339,82 @@ namespace WebApp.DatabaseLibrary.Services
             return ids.Count == 0 ? null : ids[Random.Shared.Next(ids.Count)];
         }
 
+        public async Task<TrackDTO?> GetTrackByIdAsync(int id, int? currentUserId = null, bool isAdmin = false, bool incrementView = true)
+        {
+            if (incrementView)
+            {
+                await _context.Tracks
+                    .Where(t => t.Id == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(t => t.ViewsCount, t => t.ViewsCount + 1));
+            }
+
+            return await _context.Tracks
+                .Where(t => t.Id == id)
+                .Select(t => new TrackDTO
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Lyrics = t.Lyrics,
+                    TrackNumber = t.TrackNumber,
+                    DurationSeconds = t.DurationSeconds,
+                    ViewsCount = t.ViewsCount,
+                    About = t.About,
+                    IsLyricsVerified = t.IsLyricsVerified,
+                    LyricsVerificationLabel = !t.IsLyricsVerified
+                        ? null
+                        : _context.Users
+                            .Where(u => u.Id == t.LyricsVerifierId)
+                            .Select(u => u.Role.Name == "Артист"
+                                ? "Проверено автором"
+                                : u.Role.Name == "Администратор"
+                                    ? "Проверено администратором"
+                                    : "Проверено критиком")
+                            .FirstOrDefault() ?? "Проверено",
+                    CanManageTrack = isAdmin || (currentUserId.HasValue &&
+                        (t.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == currentUserId.Value)) ||
+                         t.Album.Artists.Any(a => a.UserManagedArtists.Any(uma => uma.UserId == currentUserId.Value)))),
+                    AlbumId = t.AlbumId,
+                    AlbumTitle = t.Album.Title,
+                    AlbumImage = t.Album.CoverImageUrl,
+                    PublicationYear = t.Album.ReleaseDate.Year,
+                    Artists = t.Artists.Select(a => new ArtistDTO { Id = a.Id, Name = a.Name, Bio = a.Bio, AvatarUrl = a.AvatarUrl }).ToList(),
+                    Genres = t.Genres.Select(g => g.Name).ToList(),
+                    Annotations = t.Annotations
+                        .OrderBy(a => a.LineStart)
+                        .ThenBy(a => a.CharStart)
+                        .ThenBy(a => a.CreatedAt)
+                        .Select(a => new AnnotationDTO
+                        {
+                            Id = a.Id,
+                            TrackId = a.TrackId,
+                            AuthorId = a.AuthorId,
+                            AuthorUsername = a.Author.Username,
+                            AuthorRole = a.Author.Role.Name,
+                            Content = a.Content,
+                            LineStart = a.LineStart,
+                            LineEnd = a.LineEnd,
+                            CharStart = a.CharStart,
+                            CharEnd = a.CharEnd,
+                            VerificationTypeName = a.VerificationType != null ? a.VerificationType.Name : null,
+                            CreatedAt = a.CreatedAt,
+                            LikesCount = a.AnnotationLikes.Count,
+                            IsLikedByCurrentUser = currentUserId.HasValue && a.AnnotationLikes.Any(l => l.UserId == currentUserId.Value),
+                            CommentsCount = a.AnnotationComments.Count,
+                            Comments = a.AnnotationComments
+                                .OrderBy(c => c.CreatedAt)
+                                .Select(c => new AnnotationCommentDTO
+                                {
+                                    Id = c.Id,
+                                    AuthorId = c.AuthorId,
+                                    AuthorUsername = c.Author.Username,
+                                    AuthorRole = c.Author.Role.Name,
+                                    Content = c.Content,
+                                    CreatedAt = c.CreatedAt,
+                                    LikesCount = c.CommentLikes.Count
+                                }).ToList()
+                        }).ToList()
+                })
+                .FirstOrDefaultAsync();
+        }
     }
 }

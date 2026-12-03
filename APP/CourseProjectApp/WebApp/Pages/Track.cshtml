@@ -6,9 +6,9 @@
     var lines = track.Lyrics.Replace("\r\n", "\n").Split('\n');
     var selected = Model.SelectedAnnotation;
     var verifiedAnnotation = track.Annotations.FirstOrDefault(a => !string.IsNullOrEmpty(a.VerificationTypeName));
-    bool isCriticOrMod = User.IsInRole("Критик") || User.IsInRole("Модератор") || User.IsInRole("Администратор");
-    bool canVerify = isCriticOrMod || track.CanManageTrack;
-    bool isModerator = User.IsInRole("Модератор") || User.IsInRole("Администратор");
+    bool isCriticOrAdmin = User.IsInRole("Критик") || User.IsInRole("Администратор");
+    bool canVerify = isCriticOrAdmin || track.CanManageTrack;
+    bool isAdmin = User.IsInRole("Администратор");
     bool hasAlbumImg = WebApp.Converters.SiteConverter.HasImage(track.AlbumImage);
 
     var overlappingAnnotations = selected is not null
@@ -235,7 +235,7 @@
 
                             <div class="form-group">
                                 <label for="annotation-content" class="form-label">Разбор выделенного фрагмента</label>
-                                <textarea id="annotation-content" name="AnnotationContent" class="form-input" rows="4" placeholder="Опишите смысл выбранных строк..." @(isCriticOrMod ? "" : "required")></textarea>
+                                <textarea id="annotation-content" name="AnnotationContent" class="form-input" rows="4" placeholder="Опишите смысл выбранных строк..." @(isCriticOrAdmin ? "" : "required")></textarea>
                             </div>
 
 <input type="file" id="easymde-image-input" accept=".png,.jpg,.jpeg,.webp" style="display:none;" />
@@ -320,7 +320,7 @@
                                     </form>
                                 }
 
-                                @if (isModerator)
+                                @if (isAdmin)
                                 {
                                     <form method="post" asp-page-handler="DeleteAnnotation" style="display:inline; margin-left: 8px;" onsubmit="return confirm('Удалить эту аннотацию?');">
                                         <input type="hidden" name="id" value="@track.Id" />
@@ -351,7 +351,7 @@
                                             <a asp-page="/Profile" asp-route-id="@comment.AuthorId" class="text-link"><strong>@comment.AuthorUsername</strong></a>
                                             <div style="display:flex; align-items:center; gap:8px;">
                                                 <span class="annotation-time">@(comment.CreatedAt?.ToLocalTime().ToString("dd.MM.yyyy") ?? "")</span>
-                                                @if (isModerator)
+                                                @if (isAdmin)
                                                 {
                                                     <form method="post" asp-page-handler="DeleteComment" style="display:inline;">
                                                         <input type="hidden" name="id" value="@track.Id" />
@@ -400,7 +400,7 @@
 </main>
 
 @section Scripts {
-    @if (isCriticOrMod)
+    @if (isCriticOrAdmin)
     {
         <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
     }

@@ -68,7 +68,7 @@ namespace WebApp.Pages
         public async Task<IActionResult> OnPostUploadAnnotationImageAsync(IFormFile? file)
         {
             if (User.Identity?.IsAuthenticated != true ||
-                !(User.IsInRole("Критик") || User.IsInRole("Модератор") || User.IsInRole("Администратор")))
+                !(User.IsInRole("Критик") || User.IsInRole("Администратор")))
             {
                 return Unauthorized();
             }
@@ -99,7 +99,7 @@ namespace WebApp.Pages
             string content = AnnotationContent?.Trim() ?? string.Empty;
 
             if (AnnotationImageFile is not null && AnnotationImageFile.Length > 0 &&
-                (User.IsInRole("Критик") || User.IsInRole("Модератор") || User.IsInRole("Администратор")))
+                (User.IsInRole("Критик") || User.IsInRole("Администратор")))
             {
                 var ext = Path.GetExtension(AnnotationImageFile.FileName).ToLowerInvariant();
                 if (ext is ".png" or ".jpg" or ".jpeg" or ".webp")

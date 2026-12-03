@@ -8,7 +8,7 @@ namespace WebApp.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Модератор,Администратор,Артист")]
+    [Authorize(Roles = "Администратор,Артист")]
     public class ManageController : ControllerBase
     {
         private readonly ManageService _manageService = new();
@@ -19,8 +19,8 @@ namespace WebApp.Api.Controllers
             return int.TryParse(claim, out int userId) ? userId : null;
         }
 
-        private bool IsModeratorOrAdmin()
-            => User.IsInRole("Модератор") || User.IsInRole("Администратор");
+        private bool IsAdmin()
+            => User.IsInRole("Администратор");
 
         [HttpGet("context")]
         public async Task<ActionResult<ManageContextDTO>> GetContextAsync()
@@ -29,11 +29,11 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var context = await _manageService.GetManageContextAsync(userId.Value, IsModeratorOrAdmin(), User.IsInRole("Администратор"));
+            var context = await _manageService.GetManageContextAsync(userId.Value, IsAdmin());
             return Ok(context);
         }
 
-        [Authorize(Roles = "Модератор,Администратор")]
+        [Authorize(Roles = "Администратор")]
         [HttpPost("artists")]
         public async Task<ActionResult<ArtistDTO>> CreateArtistAsync([FromBody] CreateArtistDTO request)
         {
@@ -63,7 +63,7 @@ namespace WebApp.Api.Controllers
             return Ok(artist);
         }
 
-        [Authorize(Roles = "Модератор,Администратор")]
+        [Authorize(Roles = "Администратор")]
         [HttpPost("artists/grant-access")]
         public async Task<ActionResult> GrantArtistAccessAsync([FromBody] GrantArtistAccessDTO request)
         {
@@ -84,7 +84,7 @@ namespace WebApp.Api.Controllers
             if (string.IsNullOrWhiteSpace(request.Title))
                 return BadRequest(new { message = "Введите название альбома." });
 
-            var (album, error) = await _manageService.CreateAlbumAsync(userId.Value, IsModeratorOrAdmin(), request);
+            var (album, error) = await _manageService.CreateAlbumAsync(userId.Value, IsAdmin(), request);
             if (album is null)
                 return BadRequest(new { message = error ?? "Не удалось создать альбом." });
 
@@ -98,7 +98,7 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var (ok, error) = await _manageService.UpdateAlbumCoverAsync(id, userId.Value, IsModeratorOrAdmin(), request.CoverImageUrl);
+            var (ok, error) = await _manageService.UpdateAlbumCoverAsync(id, userId.Value, IsAdmin(), request.CoverImageUrl);
             if (!ok)
                 return BadRequest(new { message = error ?? "Не удалось обновить обложку альбома." });
 
@@ -112,7 +112,7 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var (ok, error) = await _manageService.DeleteAlbumAsync(id, userId.Value, IsModeratorOrAdmin());
+            var (ok, error) = await _manageService.DeleteAlbumAsync(id, userId.Value, IsAdmin());
             if (!ok)
                 return BadRequest(new { message = error ?? "Не удалось удалить альбом." });
 
@@ -129,7 +129,7 @@ namespace WebApp.Api.Controllers
             if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Lyrics))
                 return BadRequest(new { message = "Введите название и текст трека." });
 
-            var (track, error) = await _manageService.CreateTrackAsync(userId.Value, IsModeratorOrAdmin(), request);
+            var (track, error) = await _manageService.CreateTrackAsync(userId.Value, IsAdmin(), request);
             if (track is null)
                 return BadRequest(new { message = error ?? "Не удалось создать трек." });
 
@@ -143,7 +143,7 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var (ok, error) = await _manageService.UpdateTrackAsync(id, userId.Value, IsModeratorOrAdmin(), request);
+            var (ok, error) = await _manageService.UpdateTrackAsync(id, userId.Value, IsAdmin(), request);
             if (!ok)
                 return BadRequest(new { message = error ?? "Не удалось обновить трек." });
 
@@ -157,7 +157,7 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var (ok, error) = await _manageService.DeleteTrackAsync(id, userId.Value, IsModeratorOrAdmin());
+            var (ok, error) = await _manageService.DeleteTrackAsync(id, userId.Value, IsAdmin());
             if (!ok)
                 return BadRequest(new { message = error ?? "Не удалось удалить трек." });
 
@@ -197,7 +197,7 @@ namespace WebApp.Api.Controllers
             if (userId is null)
                 return Unauthorized();
 
-            var stats = await _manageService.GetTrackStatsForExportAsync(userId.Value, IsModeratorOrAdmin());
+            var stats = await _manageService.GetTrackStatsForExportAsync(userId.Value, IsAdmin());
             return Ok(stats);
         }
     }
