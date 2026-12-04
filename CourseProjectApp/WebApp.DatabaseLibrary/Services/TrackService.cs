@@ -244,7 +244,7 @@ namespace WebApp.DatabaseLibrary.Services
                 Id = annotation.Id,
                 TrackId = annotation.TrackId,
                 AuthorId = annotation.AuthorId,
-                AuthorUsername = user?.Username ?? string.Empty,
+                AuthorUsername = user?.Username ?? "",
                 AuthorRole = user.Role.Name,
                 Content = annotation.Content,
                 LineStart = annotation.LineStart,
@@ -337,7 +337,7 @@ namespace WebApp.DatabaseLibrary.Services
             {
                 Id = comment.Id,
                 AuthorId = comment.AuthorId,
-                AuthorUsername = user?.Username ?? string.Empty,
+                AuthorUsername = user?.Username ?? "",
                 AuthorRole = user.Role.Name,
                 Content = comment.Content,
                 CreatedAt = comment.CreatedAt

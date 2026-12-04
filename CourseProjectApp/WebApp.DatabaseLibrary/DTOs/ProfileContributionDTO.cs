@@ -4,12 +4,12 @@ namespace WebApp.DatabaseLibrary.DTOs
     {
         public int AnnotationId { get; set; }
         public int TrackId { get; set; }
-        public string TrackTitle { get; set; } = string.Empty;
+        public string TrackTitle { get; set; } = "";
         public int AlbumId { get; set; }
-        public string AlbumTitle { get; set; } = string.Empty;
-        public string AlbumImage { get; set; } = string.Empty;
+        public string AlbumTitle { get; set; } = "";
+        public string AlbumImage { get; set; } = "";
         public int PublicationYear { get; set; }
-        public string Content { get; set; } = string.Empty;
+        public string Content { get; set; } = "";
         public DateTime? CreatedAt { get; set; }
         public int LikesCount { get; set; }
         public bool IsLikedByCurrentUser { get; set; }

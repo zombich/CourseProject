@@ -66,7 +66,7 @@ namespace WebApp.Pages
                     var client = SiteHelper.GetApiClient(_httpClientFactory, User);
                     var response = await client.PostAsJsonAsync($"api/manage/artists/{id}/update", new UpdateArtistDTO
                     {
-                        Name = string.Empty,
+                        Name = "",
                         Bio = null,
                         AvatarUrl = $"/images/artists/{fileName}"
                     });
@@ -90,7 +90,7 @@ namespace WebApp.Pages
             var response = await client.PostAsJsonAsync($"api/manage/artists/{id}/update", new UpdateArtistDTO
             {
                 Name = Name,
-                Bio = Bio ?? string.Empty,
+                Bio = Bio ?? "",
                 AvatarUrl = null
             });
 

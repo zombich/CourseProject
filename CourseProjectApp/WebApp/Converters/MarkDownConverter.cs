@@ -12,7 +12,7 @@ namespace WebApp.Converters
         public static string ConvertToHtml(string? markdown)
         {
             if (string.IsNullOrWhiteSpace(markdown))
-                return string.Empty;
+                return "";
 
             return Markdown.ToHtml(markdown, Pipeline);
         }

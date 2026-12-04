@@ -4,7 +4,7 @@ namespace WebApp.DatabaseLibrary.DTOs
     {
         public int Id { get; set; }
         public int TrackNumber { get; set; }
-        public string Title { get; set; } = string.Empty;
+        public string Title { get; set; } = "";
         public int DurationSeconds { get; set; }
         public long ViewsCount { get; set; }
         public List<ArtistDTO> Artists { get; set; } = new();

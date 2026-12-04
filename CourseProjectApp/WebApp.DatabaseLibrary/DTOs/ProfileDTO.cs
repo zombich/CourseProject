@@ -3,8 +3,8 @@ namespace WebApp.DatabaseLibrary.DTOs
     public class ProfileDTO
     {
         public int Id { get; set; }
-        public string Username { get; set; } = string.Empty;
-        public string RoleName { get; set; } = string.Empty;
+        public string Username { get; set; } = "";
+        public string RoleName { get; set; } = "";
         public string? Bio { get; set; }
         public string? AvatarUrl { get; set; }
         public DateTime? CreatedAt { get; set; }

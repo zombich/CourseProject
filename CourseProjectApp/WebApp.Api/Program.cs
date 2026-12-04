@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using WebApp.DatabaseLibrary.Contexts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +24,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RequireExpirationTime = true,
             ValidateLifetime = true,
             RequireSignedTokens = true,
-            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            ValidAlgorithms = new[] {
+                SecurityAlgorithms.HmacSha256
+            },
 
             ClockSkew = TimeSpan.FromSeconds(30)
         };

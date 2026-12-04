@@ -84,7 +84,7 @@ namespace WebApp.Pages
             if (User.Identity?.IsAuthenticated != true)
                 return RedirectToPage("/Login");
 
-            string content = AnnotationContent?.Trim() ?? string.Empty;
+            string content = AnnotationContent?.Trim() ?? "";
 
             if (AnnotationImageFile is not null && AnnotationImageFile.Length > 0 && (User.IsInRole("Критик") || User.IsInRole("Администратор")))
             {

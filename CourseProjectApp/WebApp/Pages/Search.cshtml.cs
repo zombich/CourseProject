@@ -27,8 +27,8 @@ namespace WebApp.Pages
         public async Task OnGetAsync()
         {
             var client = _httpClientFactory.CreateClient("TracksApi");
-            string query = Uri.EscapeDataString(Query ?? string.Empty);
-            string genre = GenreId.HasValue ? $"&genreId={GenreId.Value}" : string.Empty;
+            string query = Uri.EscapeDataString(Query ?? "");
+            string genre = GenreId.HasValue ? $"&genreId={GenreId.Value}" : "";
             string sort = $"&sort={Uri.EscapeDataString(Sort)}";
 
             var response = await client.GetAsync($"api/tracks/search?query={query}{genre}{sort}");
