@@ -2,20 +2,20 @@ BEGIN;
 
 INSERT INTO roles (id, name) VALUES
 (1, 'Пользователь'),
-(3, 'Администратор'),
-(4, 'Критик'),
-(5, 'Артист');
+(2, 'Администратор'),
+(3, 'Критик'),
+(4, 'Артист');
 
 INSERT INTO users (id, username, email, password_hash, role_id) VALUES
-(1, 'admin', 'admin@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
-(3, 'critic', 'critic@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
-(4, 'anna', 'anna@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
-(5, 'artist', 'slava@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 5),
-(6, 'mirele', 'mirele@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 5),
-(7, 'pirat', 'pirat@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 5),
-(8, 'fan', 'fan2289@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
-(9, 'bounty_hunter', 'hunter@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
-(10, 'chotkiyPacan', 'mail@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1);
+(1, 'admin', 'admin@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 2),
+(2, 'critic', 'critic@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
+(3, 'anna', 'anna@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
+(4, 'artist', 'slava@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(5, 'mirele', 'mirele@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(6, 'pirat', 'pirat@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(7, 'fan', 'fan2289@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
+(8, 'bounty_hunter', 'hunter@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
+(9, 'chotkiyPacan', 'mail@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1);
 
 -- 3. Артисты (7 исполнителей)
 INSERT INTO artists (id, name, bio, avatar_url) VALUES
@@ -29,9 +29,9 @@ INSERT INTO artists (id, name, bio, avatar_url) VALUES
 
 -- 4. Связь пользователей и управляемых артистов
 INSERT INTO user_managed_artists (user_id, artist_id) VALUES
-(5, 1),
-(6, 5),
-(7, 3),
+(4, 1),
+(5, 5),
+(6, 3),
 (1, 2);
 
 -- 5. Жанры (6 записей)
@@ -178,30 +178,30 @@ INSERT INTO track_genres (track_id, genre_id) VALUES
 
 -- 12. Аннотации к строкам треков (включая Markdown и несколько аннотаций на одну строку)
 INSERT INTO annotations (id, track_id, author_id, content, line_start, line_end, char_start, char_end, verification_type_id, verifier_id) VALUES
-(1, 1, 5, 'Эта строчка отсылает к позиции независимого артиста, который отказывается подстраиваться под индустрию.', 4, 4, 0, 39, 1, 5),
-(2, 1, 3, '**Экспертный разбор:** финал куплета отсылает к одноимённому треку 2019 года. Подробнее о контексте можно прочитать в [Википедии](https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%B0%D0%B2%D0%B0_%D0%9A%D0%9F%D0%A1%D0%A1).', 4, 4, 0, 39, 3, 3),
-(3, 5, 3, '**Цитата Ницше:** главная тема трека — преодоление себя, вдохновлённая *Daft Punk*.', 2, 2, 0, 32, 3, 3),
-(4, 9, 7, 'Ироничный образ байка как символа полной свободы от бытовых проблем.', 1, 2, 0, 44, 1, 7),
-(5, 13, 4, 'Поэтический образ *пролива штормов* символизирует эмоциональный перелом.', 1, 2, 0, 38, 3, 4),
-(6, 17, 6, 'Здесь переплетаются осенняя меланхолия и минималистичная электроника.', 1, 2, 0, 42, 1, 6),
-(7, 21, 10, 'Главная метафора круговорота поколений и памяти в песне **Сансара**.', 1, 2, 0, 68, NULL, NULL);
+(1, 1, 4, 'Эта строчка отсылает к позиции независимого артиста, который отказывается подстраиваться под индустрию.', 4, 4, 0, 39, 1, 4),
+(2, 1, 2, '**Экспертный разбор:** финал куплета отсылает к одноимённому треку 2019 года. Подробнее о контексте можно прочитать в [Википедии](https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%B0%D0%B2%D0%B0_%D0%9A%D0%9F%D0%A1%D0%A1).', 4, 4, 0, 39, 3, 2),
+(3, 5, 2, '**Цитата Ницше:** главная тема трека — преодоление себя, вдохновлённая *Daft Punk*.', 2, 2, 0, 32, 3, 2),
+(4, 9, 6, 'Ироничный образ байка как символа полной свободы от бытовых проблем.', 1, 2, 0, 44, 1, 6),
+(5, 13, 3, 'Поэтический образ *пролива штормов* символизирует эмоциональный перелом.', 1, 2, 0, 38, 3, 3),
+(6, 17, 5, 'Здесь переплетаются осенняя меланхолия и минималистичная электроника.', 1, 2, 0, 42, 1, 5),
+(7, 21, 9, 'Главная метафора круговорота поколений и памяти в песне **Сансара**.', 1, 2, 0, 68, NULL, NULL);
 
 -- 13. Комментарии к аннотациям
 INSERT INTO annotation_comments (id, annotation_id, author_id, content) VALUES
-(1, 1, 8, 'Очень точный разбор, спасибо!'),
-(2, 2, 9, 'Круто, что добавили ссылку на историю трека.'),
-(3, 3, 10, 'Сэмпл Daft Punk здесь звучит легендарно.');
+(1, 1, 7, 'Очень точный разбор, спасибо!'),
+(2, 2, 8, 'Круто, что добавили ссылку на историю трека.'),
+(3, 3, 9, 'Сэмпл Daft Punk здесь звучит легендарно.');
 
 -- 14. Лайки аннотаций
 INSERT INTO annotation_likes (user_id, annotation_id) VALUES
-(8, 1), (9, 1), (3, 1),
-(10, 2), (4, 2),
-(8, 3), (9, 3),
-(10, 7);
+(7, 1), (8, 1), (2, 1),
+(9, 2), (3, 2),
+(7, 3), (8, 3),
+(9, 7);
 
 -- 15. Лайки комментариев
 INSERT INTO comment_likes (user_id, comment_id) VALUES
-(5, 1), (9, 1), (3, 3);
+(4, 1), (8, 1), (2, 3);
 
 SELECT setval(pg_get_serial_sequence('roles', 'id'), COALESCE((SELECT MAX(id) FROM roles), 1));
 SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1));
