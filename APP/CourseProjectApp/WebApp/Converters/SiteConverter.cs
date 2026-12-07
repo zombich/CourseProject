@@ -28,7 +28,16 @@ namespace WebApp.Converters
             return gradient;
         }
 
-        public static bool HasImage(string avatarUrl) 
-            => !string.IsNullOrWhiteSpace(avatarUrl) && avatarUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+        public static bool HasImage(string? avatarUrl)
+        {
+            if (string.IsNullOrWhiteSpace(avatarUrl) || !avatarUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            string webRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
+            string relativePath = avatarUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            string fullPath = Path.GetFullPath(Path.Combine(webRoot, relativePath));
+
+            return fullPath.StartsWith(webRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && File.Exists(fullPath);
+        }
     }
 }

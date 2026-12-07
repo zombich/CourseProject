@@ -153,8 +153,7 @@
                         <div class="critics-grid">
                             @foreach (var album in artist.Albums)
                             {
-                                bool hasAlbumImg = !string.IsNullOrWhiteSpace(album.CoverImageUrl)
-                                    && album.CoverImageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+                                bool hasAlbumImg = Converters.SiteConverter.HasImage(album.CoverImageUrl);
 
                                 <a asp-page="/Album" asp-route-id="@album.Id" class="surface-card critic-card">
                                     <span class="cover-thumb cover-blue" style="overflow:hidden;">
@@ -196,8 +195,7 @@
                             {
                                 var track = artist.Tracks[i];
                                 var coverClass = coverClasses[i % coverClasses.Length];
-                                bool hasTrackImg = !string.IsNullOrWhiteSpace(track.AlbumImage)
-                                    && track.AlbumImage.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+                                bool hasTrackImg = Converters.SiteConverter.HasImage(track.AlbumImage);
 
                                 <a asp-page="/Track" asp-route-id="@track.Id" class="chart-row">
                                     <span class="chart-rank">@(i + 1)</span>

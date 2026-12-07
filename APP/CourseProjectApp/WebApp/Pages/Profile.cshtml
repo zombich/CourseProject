@@ -149,8 +149,7 @@
                 {
                     foreach (var item in profile.Contributions)
                     {
-                        bool hasAlbumImg = !string.IsNullOrWhiteSpace(item.AlbumImage)
-                            && item.AlbumImage.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+                        bool hasAlbumImg = Converters.SiteConverter.HasImage(item.AlbumImage);
 
                         <article id="annotation-@item.AnnotationId" class="surface-card contribution-card">
                             <a asp-page="/Track" asp-route-id="@item.TrackId" asp-route-annotationId="@item.AnnotationId" class="contribution-track-header">

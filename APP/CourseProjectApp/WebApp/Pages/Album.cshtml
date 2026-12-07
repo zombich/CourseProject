@@ -3,7 +3,7 @@
 @{
     var album = Model.Album!;
     ViewData["Title"] = album.Title;
-    bool hasCover = !string.IsNullOrWhiteSpace(album.CoverImageUrl) && album.CoverImageUrl.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+    bool hasCover = Converters.SiteConverter.HasImage(album.CoverImageUrl);
 }
 
 <main class="page-main">

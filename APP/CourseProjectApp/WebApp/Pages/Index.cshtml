@@ -31,7 +31,7 @@
                         <a asp-page="/Track" asp-route-id="@track.Id" class="chart-row">
                             <span class="chart-rank">@(i + 1)</span>
                             <span class="cover-thumb @coverClass" style="overflow:hidden;">
-                                @if (!string.IsNullOrWhiteSpace(track.AlbumImage) && track.AlbumImage.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+                                @if (Converters.SiteConverter.HasImage(track.AlbumImage))
                                 {
                                     <img src="@track.AlbumImage" alt="@track.AlbumTitle" style="width:100%; height:100%; object-fit:cover;" />
                                 }
