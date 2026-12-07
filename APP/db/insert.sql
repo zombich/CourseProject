@@ -1,52 +1,15 @@
 BEGIN;
 
--- 0. Базовые справочники и пользователи
-INSERT INTO genres (id, name) VALUES
-(1, 'Хип-хоп'),
-(2, 'Инди-поп'),
-(3, 'Альтернативный рок'),
-(4, 'R&B / Соул'),
-(5, 'Электроника'),
-(6, 'Поп-панк')
-ON CONFLICT (id) DO NOTHING;
-
-INSERT INTO verification_types (id, name) VALUES
-(1, 'Подтверждено артистом'),
-(2, 'Проверено администратором')
-ON CONFLICT (id) DO NOTHING;
-
-INSERT INTO roles (id, name) VALUES
-(1, 'Пользователь'),
-(2, 'Администратор'),
-(3, 'Критик'),
-(4, 'Артист')
-ON CONFLICT (id) DO NOTHING;
-
-INSERT INTO users (id, username, email, password_hash, role_id) VALUES
-(1, 'admin', 'admin@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 2),
-(2, 'critic', 'critic@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
-(3, 'anna', 'anna@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
-(4, 'artist', 'slava@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
-(5, 'mirele', 'mirele@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
-(6, 'pirat', 'pirat@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
-(7, 'fan', 'fan2289@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
-(8, 'bounty_hunter', 'hunter@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
-(9, 'chotkiyPacan', 'mail@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1)
-ON CONFLICT (id) DO NOTHING;
-
--- 1. Исполнители (3 записи)
 INSERT INTO artists (id, name, bio, avatar_url) VALUES
 (1, 'Слава КПСС', 'Российский хип-хоп-исполнитель, поэт и представитель андеграунд-сцены.', '/images/artists/artist_1.png'),
 (2, 'Баста', 'Российский рэп-исполнитель, композитор и продюсер (Василий Вакуленко).', '/images/artists/artist_2.png'),
 (3, 'Серега Пират', 'Российский стример и музыкант, автор ироничных рок- и поп-панк-композиций.', '/images/artists/artist_3.png');
 
--- 2. Связь пользователей и управляемых артистов
 INSERT INTO user_managed_artists (user_id, artist_id) VALUES
 (4, 1),
 (1, 2),
 (6, 3);
 
--- 3. Альбомы (5 записей, для которых предоставлены тексты)
 INSERT INTO albums (id, title, release_date, cover_image_url) VALUES
 (1, 'Вот мой альбом, сори', '2026-06-26', '/images/albums/album_1.png'),
 (2, 'Россия34', '2024-10-18', '/images/albums/album_2.png'),
@@ -54,7 +17,6 @@ INSERT INTO albums (id, title, release_date, cover_image_url) VALUES
 (4, 'Баста 1', '2006-11-16', '/images/albums/album_4.png'),
 (5, 'Баста 5', '2016-04-20', '/images/albums/album_5.png');
 
--- 4. Связь альбомов и исполнителей
 INSERT INTO album_artists (album_id, artist_id) VALUES
 (1, 3),
 (2, 1),
@@ -62,7 +24,7 @@ INSERT INTO album_artists (album_id, artist_id) VALUES
 (4, 2),
 (5, 2);
 
--- 5. Композиции (16 записей, полные цензурированные тексты)
+
 INSERT INTO tracks (id, album_id, title, lyrics, track_number, duration_seconds, views_count, about, is_lyrics_verified, lyrics_verifier_id) VALUES
 (1, 1, 'Современный ковбой', '[Интро]
 Привет, и я ваш папа
@@ -1140,7 +1102,6 @@ Red Bull core, я на энергии как павербанк
 Я хотел тебе просто понравиться
 И как сумел, на гитаре сыграл', 1, 335, 312000, 'Одна из самых популярных песен альбома, посвящённая прощанию со школой.', TRUE, 1);
 
--- 6. Связь композиций и исполнителей
 INSERT INTO track_artists (track_id, artist_id) VALUES
 (1, 3),
 (2, 3),
@@ -1159,7 +1120,6 @@ INSERT INTO track_artists (track_id, artist_id) VALUES
 (15, 2),
 (16, 2);
 
--- 7. Связь композиций и жанров
 INSERT INTO track_genres (track_id, genre_id) VALUES
 (1, 3),
 (1, 6),
@@ -1182,7 +1142,6 @@ INSERT INTO track_genres (track_id, genre_id) VALUES
 (16, 1),
 (16, 2);
 
--- 8. Аннотации (18 записей)
 INSERT INTO annotations (id, track_id, author_id, content, line_start, line_end, char_start, char_end, verification_type_id, verifier_id) VALUES
 (1, 1, 2, 'Ироничный образ «современного ковбоя» строится на гиперболизированных атрибутах статуса.', 2, 3, 8, 55, 1, 1),
 (2, 1, 3, 'Лирический герой подчёркивает независимость от критики и успех со стримов.', 8, 9, 106, 169, NULL, NULL),
@@ -1203,7 +1162,6 @@ INSERT INTO annotations (id, track_id, author_id, content, line_start, line_end,
 (17, 15, 3, 'Финальное напутствие подчёркивает тему настойчивости и преодоления трудностей.', 6, 7, 92, 132, NULL, NULL),
 (18, 16, 2, 'Припев передаёт искренность школьного признания, противопоставленную внешней простоте мелодии.', 2, 3, 8, 55, 1, 1);
 
--- 9. Комментарии к аннотациям (28 записей)
 INSERT INTO annotation_comments (id, annotation_id, author_id, content) VALUES
 (1, 1, 7, 'Очень точный разбор, сразу по-другому слышится куплет!'),
 (2, 1, 9, 'Спасибо за пояснение, раньше не замечал эту деталь.'),
@@ -1234,7 +1192,6 @@ INSERT INTO annotation_comments (id, annotation_id, author_id, content) VALUES
 (27, 17, 7, 'Очень точный разбор, сразу по-другому слышится куплет!'),
 (28, 18, 3, 'Хорошее наблюдение по поводу ритмики и образа.');
 
--- 10. Лайки аннотаций (41 записей)
 INSERT INTO annotation_likes (user_id, annotation_id) VALUES
 (7, 1),
 (8, 1),
@@ -1278,7 +1235,6 @@ INSERT INTO annotation_likes (user_id, annotation_id) VALUES
 (7, 18),
 (8, 18);
 
--- 11. Лайки комментариев (28 записей)
 INSERT INTO comment_likes (user_id, comment_id) VALUES
 (2, 1),
 (7, 2),
@@ -1309,7 +1265,6 @@ INSERT INTO comment_likes (user_id, comment_id) VALUES
 (8, 27),
 (2, 28);
 
--- 12. Синхронизация последовательностей SERIAL
 SELECT setval(pg_get_serial_sequence('roles', 'id'), COALESCE((SELECT MAX(id) FROM roles), 1), true);
 SELECT setval(pg_get_serial_sequence('users', 'id'), COALESCE((SELECT MAX(id) FROM users), 1), true);
 SELECT setval(pg_get_serial_sequence('artists', 'id'), COALESCE((SELECT MAX(id) FROM artists), 1), true);
