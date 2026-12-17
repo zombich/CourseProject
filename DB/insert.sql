@@ -1,5 +1,34 @@
 BEGIN;
 
+INSERT INTO genres (id, name) VALUES
+(1, 'Хип-хоп'),
+(2, 'Инди-поп'),
+(3, 'Альтернативный рок'),
+(4, 'R&B / Соул'),
+(5, 'Электроника'),
+(6, 'Поп-панк');
+
+INSERT INTO verification_types (id, name) VALUES
+(1, 'Подтверждено артистом'),
+(2, 'Проверено администратором');
+
+INSERT INTO roles (id, name) VALUES
+(1, 'Пользователь'),
+(2, 'Администратор'),
+(3, 'Критик'),
+(4, 'Артист');
+
+INSERT INTO users (id, username, email, password_hash, role_id) VALUES
+(1, 'admin', 'admin@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 2),
+(2, 'critic', 'critic@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
+(3, 'anna', 'anna@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 3),
+(4, 'artist', 'slava@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(5, 'mirele', 'mirele@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(6, 'pirat', 'pirat@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 4),
+(7, 'fan', 'fan2289@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
+(8, 'bounty_hunter', 'hunter@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1),
+(9, 'chotkiyPacan', 'mail@mail.ru', '$2a$11$IypfBHr2VMRJUzl7Qf.z7O3jSSfDMqRFQ7hx7iSjT2lyTS7XeqatG', 1);
+
 INSERT INTO artists (id, name, bio, avatar_url) VALUES
 (1, 'Слава КПСС', 'Российский хип-хоп-исполнитель, поэт и представитель андеграунд-сцены.', '/images/artists/artist_1.png'),
 (2, 'Баста', 'Российский рэп-исполнитель, композитор и продюсер (Василий Вакуленко).', '/images/artists/artist_2.png'),
@@ -23,7 +52,6 @@ INSERT INTO album_artists (album_id, artist_id) VALUES
 (3, 1),
 (4, 2),
 (5, 2);
-
 
 INSERT INTO tracks (id, album_id, title, lyrics, track_number, duration_seconds, views_count, about, is_lyrics_verified, lyrics_verifier_id) VALUES
 (1, 1, 'Современный ковбой', '[Интро]

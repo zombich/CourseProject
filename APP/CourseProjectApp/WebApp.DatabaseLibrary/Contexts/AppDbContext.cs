@@ -45,7 +45,7 @@ public partial class AppDbContext : DbContext
         if (!optionsBuilder.IsConfigured)
         {
             var connStr = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-                ?? "Host=localhost;Port=5432;Database=test;Username=postgres;Password=postgres";
+                ?? "Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres";
             optionsBuilder.UseNpgsql(connStr);
         }
     }
